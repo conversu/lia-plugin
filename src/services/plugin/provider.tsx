@@ -11,6 +11,7 @@ import { PluginPosition } from "../../@types/plugin";
 import { useAuthorize } from "../../hooks/useAuthorize";
 import { PluginMode } from "./types";
 import { useRemoteSoundNotification } from "../../hooks/useNotificationSound";
+import { originOf, parseMessageData } from "../../utils/utils";
 
 
 interface Props {
@@ -143,11 +144,12 @@ export function PluginProvider({
     }
 
     const listener = (event: MessageEvent) => {
-        if (!notification || !notification.startsWith(event.origin)) return;
+        // origem exata: startsWith aceitava qualquer domínio com o mesmo começo (ex.: https://conversu.co)
+        if (!notification || event.origin !== originOf(notification)) return;
 
-        const data = JSON.parse(event.data);
+        const data = parseMessageData(event.data);
 
-        if (data.event === 'NOTIFY') {
+        if (data?.event === 'NOTIFY') {
             playSound();
             tooltipMessage(data.title)
         }

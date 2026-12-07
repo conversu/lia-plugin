@@ -118,7 +118,6 @@ export default function PopoverButton({
     }
 
 
-    console.log(imgProps[type])
 
 
     return (

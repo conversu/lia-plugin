@@ -33,6 +33,28 @@ export function range(lowEnd: number, highEnd: number): number[] {
   return list;
 }
 
+/** Origem (protocolo + host + porta) de uma URL, para comparar com MessageEvent.origin. */
+export function originOf(url?: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
+/** Dados de um postMessage: aceita objeto ou JSON em texto; qualquer outra coisa vira null (não quebra o listener). */
+export function parseMessageData(data: unknown): Record<string, any> | null {
+  if (data && typeof data === 'object') return data as Record<string, any>;
+  if (typeof data !== 'string') return null;
+  try {
+    const parsed = JSON.parse(data);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function sleep(ms: number) {
 	  return new Promise(resolve => setTimeout(resolve, ms));
 }

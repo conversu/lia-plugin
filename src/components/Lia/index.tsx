@@ -182,6 +182,8 @@ export function Lia({ allowDarkTheme, bot, src, username, name }: Props) {
 					id={bot.uuid}
 					src={new URL(url).toString()}
 					title="conversu-plugin"
+					// sem isso o navegador bloqueia gravar áudio e copiar dentro do site do cliente
+					allow="microphone; clipboard-write"
 					width="100%"
 					height="100%"
 					onLoad={() => {

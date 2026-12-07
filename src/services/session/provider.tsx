@@ -1,6 +1,7 @@
 import { ReactNode, useState } from "react";
 import { SessionContext } from "./context";
 import { usePlugin } from "../plugin/hook";
+import { parseMessageData } from "../../utils/utils";
 
 
 interface Props {
@@ -52,7 +53,9 @@ export function SessionProvider({ children }: Props) {
     const handleMessageEvents = (event: MessageEvent, src: string) => {
         if (event.origin !== src) return;
 
-        const data = JSON.parse(event.data);
+        // mensagem que não é JSON não derruba o listener
+        const data = parseMessageData(event.data);
+        if (!data) return;
 
         const eventType: MessageEventType = data.event;
 

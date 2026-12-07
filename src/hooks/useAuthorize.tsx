@@ -31,6 +31,13 @@ const isWithinSchedule = (start?: string | null, end?: string | null): boolean =
   return currentTime >= startTime && currentTime <= endTime;
 };
 
+/** Repete só falhas passageiras (rede, timeout, 5xx), rápido; 4xx é resposta definitiva. */
+const RETRY_DELAYS = [1000, 4000];
+const isTransientError = (err: unknown) => {
+  const status = (err as AxiosError)?.response?.status;
+  return !status || status >= 500;
+};
+
 export const useAuthorize = (params: {
   token?: string | null;
   dataSet?: any;
@@ -74,7 +81,8 @@ export const useAuthorize = (params: {
       return response.data;
     },
     {
-      retry: 1,
+      retry: (failureCount, err) => failureCount < RETRY_DELAYS.length && isTransientError(err),
+      retryDelay: (attempt) => RETRY_DELAYS[Math.min(attempt, RETRY_DELAYS.length - 1)],
       onMutate: () => {
         setStatus('loading');
       },

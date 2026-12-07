@@ -15,8 +15,8 @@ const QUERY_CLIENT = new QueryClient({
     defaultOptions: {
         mutations: {
             cacheTime: 1000 * 60 * 10, // 10 min
-            retryDelay: 1000 * 60, // 1 min
-            retry: 1,
+            // novas tentativas ficam em cada mutation (useAuthorize repete só falhas passageiras, em 1s e 4s)
+            retry: 0,
         }
     },
 })
