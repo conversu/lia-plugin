@@ -2,7 +2,7 @@ const path = require('path');
 const TerserPlugin = require('terser-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 
-module.exports = (env) => {
+module.exports = (env, argv) => {
 
     return {
         entry: './src/index.tsx',
@@ -11,7 +11,8 @@ module.exports = (env) => {
             filename: env.production ? `conversu.js` : `conversu.${env.env}.js`,
             assetModuleFilename: "assets/[name].[ext]"
         },
-        devtool: 'inline-source-map',
+        // produção sem source map: embutido, ele levava o conversu.js a 33 MB (6 MB com gzip)
+        devtool: argv.mode === 'production' ? false : 'inline-source-map',
         module: {
             rules: [
                 {
@@ -48,7 +49,9 @@ module.exports = (env) => {
                 },
                 {
                     test: /\.(tsx|ts)?$/,
-                    use: ['ts-loader'],
+                    // módulos ES só no build: com CommonJS o webpack não descarta o que não é usado
+                    // (os pacotes de ícones entravam inteiros, ~8 MB)
+                    use: [{ loader: 'ts-loader', options: { compilerOptions: { module: 'esnext' } } }],
                     exclude: /node_modules|test/,
                 },
             ]
